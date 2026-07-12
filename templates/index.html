@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shelfie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Variables ──────────────────────────────────────────────────────────── */
+    :root {
+      --bg:           #FFFFFF;
+      --surface:      #FFFFFF;
+      --surface-2:    #F2F2F2;
+      --text:         #111111;
+      --text-muted:   #6B6B6B;
+      --teal:         #111111;
+      --teal-mid:     #333333;
+      --teal-light:   #F2F2F2;
+      --amber:        #111111;
+      --border:       rgba(17,17,17,0.14);
+      --nav-bg:       rgba(255,255,255,0.96);
+      --shadow-sm:    none;
+      --shadow-md:    0 2px 8px rgba(0,0,0,0.06);
+      --shadow-lg:    0 4px 16px rgba(0,0,0,0.08);
+      --radius-card:  6px;
+    }
+
+    body.dark {
+      --bg:           #0A0A0A;
+      --surface:      #141414;
+      --surface-2:    #1F1F1F;
+      --text:         #F2F2F2;
+      --text-muted:   #8C8C8C;
+      --teal:         #F2F2F2;
+      --teal-mid:     #CCCCCC;
+      --teal-light:   #1F1F1F;
+      --amber:        #F2F2F2;
+      --border:       rgba(255,255,255,0.14);
+      --nav-bg:       rgba(10,10,10,0.96);
+      --shadow-sm:    none;
+      --shadow-md:    0 2px 8px rgba(0,0,0,0.4);
+      --shadow-lg:    0 4px 16px rgba(0,0,0,0.5);
+    }
+
+    /* ── Reset ──────────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+      direction: rtl;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; }
+    img { display: block; }
+
+    /* ── NAVBAR ─────────────────────────────────────────────────────────────── */
+    .navbar {
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline: 0;
+      z-index: 200;
+      height: 60px;
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 2rem;
+      gap: 1.5rem;
+    }
+
+    /* RTL: first in DOM → visually rightmost */
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-shrink: 0;
+    }
+
+    .nav-logo-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bg);
+      font-size: 0.9rem;
+    }
+
+    .nav-logo-text {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .nav-avatar-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-inline-start: 0.5rem;
+      cursor: pointer;
+    }
+
+    .nav-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .nav-user-name  { font-size: 0.78rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+    .nav-user-sub   { font-size: 0.64rem; color: var(--text-muted); }
+
+    /* Center links */
+    .nav-links {
+      flex: 1;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+    }
+
+    .nav-links a {
+      padding: 0.4rem 0.9rem;
+      border-radius: 4px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+
+    .nav-links a:hover   { color: var(--text); background: var(--surface-2); }
+    .nav-links a.active  { color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+    /* RTL: last in DOM → visually leftmost */
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+    /* Pill toggle */
+    .theme-toggle {
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      position: relative;
+      transition: background 0.25s;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text);
+      transition: transform 0.25s ease;
+    }
+
+    body.dark .theme-toggle::after { transform: translateX(18px); }
+
+    /* ── MAIN ───────────────────────────────────────────────────────────────── */
+    main { padding-top: 60px; }
+
+    /* ── HERO ───────────────────────────────────────────────────────────────── */
+    .hero {
+      text-align: center;
+      padding: 4.5rem 2rem 3rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .hero-h1 {
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+
+    .hero-h1 .brand { color: var(--text); text-decoration: underline; text-underline-offset: 6px; }
+
+    .hero-sub {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 2rem;
+    }
+
+    .hero-ctas { display: flex; gap: 0.75rem; justify-content: center; }
+
+    .btn-primary {
+      padding: 0.65rem 1.4rem;
+      border-radius: 6px;
+      background: var(--teal);
+      color: var(--bg);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--teal);
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+
+    .btn-ghost {
+      padding: 0.65rem 1.4rem;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-ghost:hover { border-color: var(--text); }
+
+    /* ── CONTENT TABS ───────────────────────────────────────────────────────── */
+    .content-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 0.4rem 1.2rem;
+      border-radius: 4px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active  { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .tab-btn:hover:not(.active) { border-color: var(--text); color: var(--text); }
+
+    /* ── RECS PANEL ─────────────────────────────────────────────────────────── */
+    .recs-panel {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 2rem 2rem 0;
+      display: none;
+    }
+
+    .recs-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.75rem 1.1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 1.25rem;
+    }
+
+    .recs-poster {
+      width: 36px;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .recs-poster-empty {
+      width: 36px;
+      aspect-ratio: 2/3;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .recs-dot   { width: 6px; height: 6px; border-radius: 50%; background: var(--text); flex-shrink: 0; }
+    .recs-label { font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+    .recs-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+    .recs-close {
+      margin-inline-start: auto;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0.2rem;
+    }
+
+    /* ── FOR YOU ────────────────────────────────────────────────────────────── */
+    #forYouSection {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 2rem 2rem;
+      display: none;
+    }
+
+    #forYouSection.visible { display: block; }
+
+    .fy-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .fy-badge {
+      background: var(--text);
+      color: var(--bg);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.22rem 0.55rem;
+      border-radius: 4px;
+    }
+
+    .fy-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .fy-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    .fy-refresh-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.75rem;
+      font-family: inherit;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      flex-shrink: 0;
+    }
+
+    .fy-refresh-btn:hover { color: var(--text); border-color: var(--text); }
+
+    .fy-refresh-icon { display: inline-block; transition: transform 0.1s; }
+    .fy-refresh-btn.spinning .fy-refresh-icon {
+      animation: fy-spin 0.7s linear infinite;
+    }
+
+    @keyframes fy-spin { to { transform: rotate(360deg); } }
+
+    #forYouGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+      transition: opacity 0.25s ease;
+    }
+
+    #forYouGrid.loading { opacity: 0.35; pointer-events: none; }
+
+    /* ── BROWSE ─────────────────────────────────────────────────────────────── */
+    .browse-section {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-icon-wrap {
+      position: absolute;
+      top: 50%;
+      left: 1rem;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 0.9rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.8rem 1.1rem 0.8rem 2.8rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+      direction: rtl;
+    }
+
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus { border-color: var(--text); }
+
+    /* Genre strip */
+    .genre-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .g-pill {
+      padding: 0.32rem 0.8rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .g-pill:hover      { border-color: var(--text); color: var(--text); }
+    .g-pill.active     { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    .browse-heading {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    /* ── GRID ───────────────────────────────────────────────────────────────── */
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .m-card {
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .m-card:hover { border-color: var(--text); }
+
+    .m-poster {
+      width: 100%;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+    }
+
+    .m-poster-empty {
+      width: 100%;
+      aspect-ratio: 2/3;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: var(--border);
+    }
+
+    .m-body { padding: 0.6rem 0.7rem 0.7rem; }
+
+    .m-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 0.2rem;
+    }
+
+    .m-genre {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .m-actions {
+      display: flex;
+      gap: 0.35rem;
+      margin-top: 0.5rem;
+      align-items: center;
+    }
+
+    .rate-btn {
+      flex: 1;
+      padding: 0.22rem 0;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .rate-btn:hover { background: var(--surface-2); }
+
+    .rated-badge {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Spinner / empty */
+    .spinner-msg {
+      text-align: center;
+      padding: 3.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────────────────────────────────── -->
+<nav class="navbar">
+  <!-- RTL: rightmost visually -->
+  <a href="#" class="nav-brand">
+    <div class="nav-logo-box">S</div>
+    <span class="nav-logo-text">SHELFIE</span>
+  </a>
+
+  <div class="nav-avatar-group">
+    <div class="nav-avatar">U</div>
+    <div>
+      <div class="nav-user-name">Reader</div>
+      <div class="nav-user-sub">Free plan</div>
+    </div>
+  </div>
+
+  <ul class="nav-links">
+    <li><a href="#" class="active">Home</a></li>
+    <li><a href="#browse">Fiction</a></li>
+    <li><a href="#browse">Non-Fiction</a></li>
+    <li><a href="#browse">Kids</a></li>
+  </ul>
+
+  <!-- RTL: leftmost visually -->
+  <div class="nav-controls">
+    <button class="icon-btn" title="Search" onclick="document.getElementById('searchInput').focus()">🔍</button>
+    <button class="theme-toggle" id="themeToggle" title="Toggle dark mode"></button>
+  </div>
+</nav>
+
+<!-- ── MAIN ───────────────────────────────────────────────────────────────── -->
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1 class="hero-h1">
+      Your next favourite read,<br>
+      found by <span class="brand">Shelfie</span>
+    </h1>
+    <p class="hero-sub">
+      Pick a book you love and we'll instantly surface the ones that feel just like it —
+      powered by metadata similarity, not guesswork.
+    </p>
+    <div class="hero-ctas">
+      <button class="btn-primary">Join Shelfie</button>
+      <a href="#browse" class="btn-ghost">Browse Books</a>
+    </div>
+  </section>
+
+  <!-- CONTENT TABS -->
+  <div class="content-tabs">
+    <button class="tab-btn active" data-tab="fiction">Fiction</button>
+    <button class="tab-btn" data-tab="nonfiction">Non-Fiction</button>
+  </div>
+
+  <!-- RECOMMENDATIONS PANEL -->
+  <div class="recs-panel" id="recsPanel">
+    <div class="recs-banner">
+      <div id="recsBannerPoster"></div>
+      <div class="recs-dot"></div>
+      <div>
+        <div class="recs-label">Because you picked</div>
+        <div class="recs-title" id="recsBannerTitle"></div>
+      </div>
+      <button class="recs-close" id="recsClose" title="Close">&#10005;</button>
+    </div>
+    <div class="movie-grid" id="recsGrid"></div>
+  </div>
+
+  <!-- FOR YOU -->
+  <section id="forYouSection">
+    <div class="fy-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:0.6rem;">
+          <span class="fy-title">For You</span>
+          <span class="fy-badge">Personalised</span>
+        </div>
+        <div class="fy-subtitle">Picks powered by your taste · SVD model</div>
+      </div>
+      <button class="fy-refresh-btn" id="fyRefreshBtn" title="Refresh my picks">
+        <span class="fy-refresh-icon">↺</span>
+        Refresh
+      </button>
+    </div>
+    <div class="movie-grid" id="forYouGrid">
+      <p class="spinner-msg">Generating your picks…</p>
+    </div>
+  </section>
+
+  <!-- BROWSE -->
+  <section class="browse-section" id="browse">
+    <div class="search-wrap">
+      <span class="search-icon-wrap">🔍</span>
+      <input
+        type="text"
+        class="search-input"
+        id="searchInput"
+        placeholder="Search for a book title…"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="genre-strip" id="genreStrip"></div>
+
+    <div class="browse-heading" id="browseHeading">Browse All</div>
+    <div class="movie-grid" id="browseGrid">
+      <p class="spinner-msg">Loading books…</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ── Session identity ───────────────────────────────────────────────────────────
+function getSessionId() {
+  let id = localStorage.getItem('sf_uid');
+  if (!id) {
+    id = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+    localStorage.setItem('sf_uid', id);
+  }
+  return id;
+}
+
+const SESSION_ID = getSessionId();
+
+// ── State ──────────────────────────────────────────────────────────────────────
+const state = {
+  genre: 'All',
+  query: '',
+  ratings: {},
+  ratedNow: new Set(),
+};
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+
+async function get(url) {
+  const r = await fetch(url);
+  return r.json();
+}
+
+async function post(url, body) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return r.json();
+}
+
+// ── Theme ──────────────────────────────────────────────────────────────────────
+$('themeToggle').addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+});
+
+// ── Genres ─────────────────────────────────────────────────────────────────────
+async function loadGenres() {
+  const genres = await get('/api/genres');
+  const strip = $('genreStrip');
+  strip.innerHTML = genres.map(g =>
+    `<button class="g-pill${g === 'All' ? ' active' : ''}" data-g="${g}">${g}</button>`
+  ).join('');
+  strip.addEventListener('click', e => {
+    const pill = e.target.closest('.g-pill');
+    if (!pill) return;
+    document.querySelectorAll('.g-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    state.genre = pill.dataset.g;
+    loadGrid();
+  });
+}
+
+// ── Book card ──────────────────────────────────────────────────────────────────
+function actionsHTML(title) {
+  if (state.ratedNow.has(title)) {
+    const r = state.ratings[title] || {};
+    return `<div class="m-actions"><span class="rated-badge">★ ${r.up || 0} rated</span></div>`;
+  }
+  return `
+    <div class="m-actions">
+      <button class="rate-btn" data-t="${title}" data-v="1">👍</button>
+      <button class="rate-btn" data-t="${title}" data-v="-1">👎</button>
+    </div>`;
+}
+
+function cardHTML(b) {
+  const title = b.title;
+  const poster = b.poster || b.poster_url || '';
+  const genre  = (b.genres || b.genres_text || '').split(',').slice(0, 2).map(s => s.trim()).filter(Boolean).join(' · ');
+  return `
+    <div class="m-card" data-title="${title}" data-poster="${poster}">
+      ${poster
+        ? `<img class="m-poster" src="${poster}" alt="${title}" loading="lazy">`
+        : `<div class="m-poster-empty">📖</div>`}
+      <div class="m-body">
+        <div class="m-title" title="${title}">${title}</div>
+        <div class="m-genre">${genre}</div>
+        ${actionsHTML(title)}
+      </div>
+    </div>`;
+}
+
+function wireGrid(container) {
+  container.querySelectorAll('.m-card').forEach(card => {
+    card.addEventListener('click', e => {
+      if (e.target.closest('.rate-btn')) return;
+      openRecs(card.dataset.title, card.dataset.poster);
+    });
+  });
+  container.querySelectorAll('.rate-btn').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      const title = btn.dataset.t;
+      const val   = parseInt(btn.dataset.v);
+      await post('/api/rate', { user_id: SESSION_ID, title, rating: val });
+      state.ratedNow.add(title);
+      if (!state.ratings[title]) state.ratings[title] = { up: 0, down: 0 };
+      val === 1 ? state.ratings[title].up++ : state.ratings[title].down++;
+      const actions = btn.closest('.m-actions');
+      if (actions) actions.outerHTML = actionsHTML(title);
+      checkForYouReady();
+    });
+  });
+}
+
+// ── Browse grid ────────────────────────────────────────────────────────────────
+async function loadGrid() {
+  const grid    = $('browseGrid');
+  const heading = $('browseHeading');
+  grid.innerHTML = '<p class="spinner-msg">Loading…</p>';
+
+  const p = new URLSearchParams();
+  if (state.query) p.set('search', state.query);
+  if (state.genre && state.genre !== 'All') p.set('genre', state.genre);
+
+  const books = await get(`/api/books?${p}`);
+
+  heading.textContent = state.query
+    ? `Results for "${state.query}"`
+    : state.genre !== 'All' ? `${state.genre} Books` : 'Browse All';
+
+  if (!books.length) {
+    grid.innerHTML = '<p class="spinner-msg">No books found.</p>';
+    return;
+  }
+
+  grid.innerHTML = books.map(cardHTML).join('');
+  wireGrid(grid);
+}
+
+// ── Recommendations ────────────────────────────────────────────────────────────
+async function openRecs(title, poster) {
+  const panel = $('recsPanel');
+  const grid  = $('recsGrid');
+  $('recsBannerTitle').textContent = title;
+  $('recsBannerPoster').innerHTML = poster
+    ? `<img class="recs-poster" src="${poster}" alt="${title}">`
+    : `<div class="recs-poster-empty">📖</div>`;
+  panel.style.display = 'block';
+  grid.innerHTML = '<p class="spinner-msg">Finding similar books…</p>';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const recs = await get(`/api/recommend?title=${encodeURIComponent(title)}`);
+  if (!recs.length) {
+    grid.innerHTML = '<p class="spinner-msg">No recommendations found.</p>';
+    return;
+  }
+  grid.innerHTML = recs.map(cardHTML).join('');
+  wireGrid(grid);
+}
+
+$('recsClose').addEventListener('click', () => {
+  $('recsPanel').style.display = 'none';
+});
+
+// ── Search ─────────────────────────────────────────────────────────────────────
+let searchTimer;
+$('searchInput').addEventListener('input', e => {
+  clearTimeout(searchTimer);
+  state.query = e.target.value.trim();
+  searchTimer = setTimeout(loadGrid, 350);
+});
+
+// ── Tabs ───────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+// ── For You ────────────────────────────────────────────────────────────────────
+let _forYouFetching = false;   // prevent concurrent requests
+let _forYouShown    = false;   // track whether section is visible yet
+
+async function loadForYou(opts = {}) {
+  if (_forYouFetching) return;
+  _forYouFetching = true;
+
+  const section    = $('forYouSection');
+  const grid       = $('forYouGrid');
+  const refreshBtn = $('fyRefreshBtn');
+  const isRefresh  = _forYouShown && opts.refresh;
+
+  // While fetching: spin the button, dim the existing grid
+  if (refreshBtn) refreshBtn.classList.add('spinning');
+  if (isRefresh)  grid.classList.add('loading');
+  else if (!_forYouShown) grid.innerHTML = '<p class="spinner-msg">Generating your picks…</p>';
+
+  try {
+    const data = await get(`/api/recommend/me?user_id=${encodeURIComponent(SESSION_ID)}`);
+
+    if (!data.ready) {
+      _forYouFetching = false;
+      if (refreshBtn) refreshBtn.classList.remove('spinning');
+      if (isRefresh)  grid.classList.remove('loading');
+      return;
+    }
+
+    // Show section on first appearance and scroll to it
+    if (!_forYouShown) {
+      section.classList.add('visible');
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      _forYouShown = true;
+    }
+
+    grid.classList.remove('loading');
+
+    if (!data.recommendations.length) {
+      grid.innerHTML = '<p class="spinner-msg">No picks yet — keep rating!</p>';
+    } else {
+      grid.innerHTML = data.recommendations.map(cardHTML).join('');
+      wireGrid(grid);
+    }
+  } finally {
+    _forYouFetching = false;
+    if (refreshBtn) refreshBtn.classList.remove('spinning');
+  }
+}
+
+$('fyRefreshBtn').addEventListener('click', () => loadForYou({ refresh: true }));
+
+// Lightweight check after each rating — triggers the "For You" reveal/refresh
+// once the user crosses the personalization threshold, with no visible UI of
+// its own.
+async function checkForYouReady() {
+  const data = await get(`/api/ratings/me?user_id=${encodeURIComponent(SESSION_ID)}`);
+  if (data.svd_ready) loadForYou({ refresh: _forYouShown });
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────────
+async function init() {
+  state.ratings = await get('/api/ratings');
+  await loadGenres();
+  await loadGrid();
+  await loadForYou();   // shows instantly if user already has 10+ ratings
+}
+
+init();
+</script>
+</body>
+</html>
